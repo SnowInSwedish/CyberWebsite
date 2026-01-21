@@ -2,7 +2,862 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NETRUNNER//TERMINAL v2.045</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cyan: #00ffff;
+            --magenta: #ff00ff;
+            --yellow: #ffff00;
+            --bg-dark: #0a0a0a;
+            --bg-darker: #050505;
+            --text-primary: #00ff88;
+            --text-secondary: #00ccff;
+            --danger: #ff0055;
+            --grid-color: rgba(0, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* CRT Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15),
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanlines 8s linear infinite;
+        }
+
+        /* Grid background */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            perspective: 1000px;
+            transform: rotateX(60deg) translateZ(-200px);
+            pointer-events: none;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(10px); }
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.95; }
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        @keyframes chromatic {
+            0%, 100% { text-shadow: none; }
+            25% { text-shadow: -2px 0 var(--cyan), 2px 0 var(--magenta); }
+            50% { text-shadow: 2px 0 var(--cyan), -2px 0 var(--magenta); }
+            75% { text-shadow: -1px 0 var(--cyan), 1px 0 var(--magenta); }
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            animation: flicker 0.15s infinite;
+        }
+
+        header {
+            border: 2px solid var(--cyan);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.05), rgba(255, 0, 255, 0.05));
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 20px rgba(0, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 255, 0.1), transparent);
+            animation: sweep 3s linear infinite;
+        }
+
+        @keyframes sweep {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.3rem;
+            margin-bottom: 0.5rem;
+            animation: chromatic 3s infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--text-primary);
+            border-radius: 50%;
+            animation: blink 1s infinite;
+            box-shadow: 0 0 10px var(--text-primary);
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            font-family: 'Orbitron', monospace;
+            background: transparent;
+            border: 2px solid var(--text-primary);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--text-primary);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .nav-btn:hover {
+            color: var(--bg-dark);
+            border-color: var(--cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .nav-btn:hover::before {
+            left: 0;
+        }
+
+        .nav-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.7);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(0, 20, 20, 0.8);
+            border: 1px solid var(--text-primary);
+            padding: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            background: linear-gradient(45deg, var(--cyan), var(--magenta), var(--yellow), var(--cyan));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background-size: 300% 300%;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .card:hover::before {
+            opacity: 0.3;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--cyan);
+            text-transform: uppercase;
+        }
+
+        .card-tag {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid var(--text-primary);
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+        }
+
+        .card-content {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .meta-item {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-label {
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+
+        .danger-text {
+            color: var(--danger);
+            animation: glitch 2s infinite;
+        }
+
+        .glitch-text {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+        }
+
+        .glitch-text::before {
+            animation: glitchTop 2s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 33%, 0 33%);
+            color: var(--cyan);
+        }
+
+        .glitch-text::after {
+            animation: glitchBottom 3s infinite;
+            clip-path: polygon(0 67%, 100% 67%, 100% 100%, 0 100%);
+            color: var(--magenta);
+        }
+
+        @keyframes glitchTop {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, -2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        @keyframes glitchBottom {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-2px, 2px); }
+            80% { transform: translate(-2px, -2px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid var(--text-primary);
+            margin-top: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--text-primary), var(--cyan));
+            box-shadow: 0 0 10px var(--text-primary);
+            transition: width 0.3s ease;
+        }
+
+        .list-view {
+            background: rgba(0, 20, 20, 0.8);
+            border: 1px solid var(--text-primary);
+            overflow: hidden;
+        }
+
+        .list-item {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .list-item:hover {
+            background: rgba(0, 255, 136, 0.1);
+            padding-left: 2rem;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(0, 255, 136, 0.3);
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(0, 255, 136, 0.5);
+        }
+
+        .add-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--text-primary);
+            color: var(--bg-dark);
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.7);
+            transition: all 0.3s ease;
+            z-index: 100;
+            font-weight: bold;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 0 50px rgba(0, 255, 136, 1);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+                letter-spacing: 0.2rem;
+            }
+
+            .status-line {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="glitch-text" data-text="NETRUNNER//TERMINAL">NETRUNNER//TERMINAL</h1>
+            <div class="status-line">
+                <div class="status-item">
+                    <span class="status-indicator"></span>
+                    <span>SYSTEM ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <span>USER: <span style="color: var(--cyan);">CHOOM_001</span></span>
+                </div>
+                <div class="status-item">
+                    <span>SUBNET: <span style="color: var(--yellow);">NIGHT_CITY_GRID</span></span>
+                </div>
+                <div class="status-item">
+                    <span>v2.045</span>
+                </div>
+            </div>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" onclick="showSection('contacts')">CONTACTS</button>
+            <button class="nav-btn" onclick="showSection('locations')">LOCATIONS</button>
+            <button class="nav-btn" onclick="showSection('stores')">STORES</button>
+            <button class="nav-btn" onclick="showSection('cyberware')">CYBERWARE</button>
+        </nav>
+
+        <!-- CONTACTS SECTION -->
+        <div id="contacts" class="content-section active">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Rogue Amendiares</div>
+                        <div class="card-tag">FIXER</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Legendary fixer operating out of the Afterlife. High-tier connections, expensive services. Handles big jobs only.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">REP:</span> 9/10</div>
+                        <div class="meta-item"><span class="meta-label">LOCATION:</span> The Afterlife</div>
+                        <div class="meta-item"><span class="meta-label">STATUS:</span> <span style="color: var(--text-primary);">AVAILABLE</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Viktor Vector</div>
+                        <div class="card-tag">RIPPERDOC</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Reliable ripperdoc in Watson. Fair prices, quality work. Specializes in combat cyberware and discretion.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">REP:</span> 8/10</div>
+                        <div class="meta-item"><span class="meta-label">LOCATION:</span> Watson, Little China</div>
+                        <div class="meta-item"><span class="meta-label">DEBT:</span> <span class="danger-text">€$ 2,100</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">T-Bug</div>
+                        <div class="card-tag">NETRUNNER</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Elite netrunner. Expert in corporate security systems. Prefers remote work, minimal physical contact.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">REP:</span> 10/10</div>
+                        <div class="meta-item"><span class="meta-label">LOCATION:</span> Unknown</div>
+                        <div class="meta-item"><span class="meta-label">STATUS:</span> <span style="color: var(--cyan);">NETSPACE</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Padre</div>
+                        <div class="card-tag">FIXER</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Community-focused fixer in Heywood. Ex-priest, strong connections to gangs. Jobs often involve local interests.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">REP:</span> 7/10</div>
+                        <div class="meta-item"><span class="meta-label">LOCATION:</span> Heywood</div>
+                        <div class="meta-item"><span class="meta-label">JOBS:</span> 3 active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOCATIONS SECTION -->
+        <div id="locations" class="content-section">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">The Afterlife</div>
+                        <div class="card-tag">BAR</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Legendary merc bar in Watson. Where legends are made and deals go down. High security, no corpo trash.</p>
+                        <p style="margin-top: 0.75rem; font-style: italic; color: var(--text-secondary);">Notes: Back booth reserved for high-stakes meets. Claire knows everybody. Drinks are overpriced but worth it for the ambiance.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">DISTRICT:</span> Watson</div>
+                        <div class="meta-item"><span class="meta-label">DANGER:</span> LOW</div>
+                        <div class="meta-item"><span class="meta-label">VISITS:</span> 12</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Megabuilding H10</div>
+                        <div class="card-tag danger-text">COMBAT ZONE</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Apartment complex turned gang territory. Maelstrom presence heavy on floors 8-14. Avoid at night.</p>
+                        <p style="margin-top: 0.75rem; font-style: italic; color: var(--danger);">WARNING: Last visit resulted in firefight. Stash located on floor 11, access code: 2304</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">DISTRICT:</span> Watson</div>
+                        <div class="meta-item"><span class="meta-label">DANGER:</span> <span class="danger-text">EXTREME</span></div>
+                        <div class="meta-item"><span class="meta-label">GANG:</span> Maelstrom</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Konpeki Plaza</div>
+                        <div class="card-tag">CORPORATE</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Ultra-luxury hotel in downtown. Arasaka-adjacent. High security, facial recognition everywhere. </p>
+                        <p style="margin-top: 0.75rem; font-style: italic; color: var(--text-secondary);">Notes: Service entrance compromised. Night shift guard named Carlos can be bribed.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">DISTRICT:</span> City Center</div>
+                        <div class="meta-item"><span class="meta-label">SECURITY:</span> MAXIMUM</div>
+                        <div class="meta-item"><span class="meta-label">ACCESS:</span> RESTRICTED</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Clouds Club</div>
+                        <div class="card-tag">ENTERTAINMENT</div>
+                    </div>
+                    <div class="card-content">
+                        <p>High-end doll house in Japantown. Tyger Claws operation. Whatever you want, they provide. Good intel source.</p>
+                        <p style="margin-top: 0.75rem; font-style: italic; color: var(--text-secondary);">Notes: Manager Woodman is hostile to non-Tyger Claws. Use side entrance.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">DISTRICT:</span> Westbrook</div>
+                        <div class="meta-item"><span class="meta-label">GANG:</span> Tyger Claws</div>
+                        <div class="meta-item"><span class="meta-label">INTEL:</span> HIGH</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STORES SECTION -->
+        <div id="stores" class="content-section">
+            <div class="list-view">
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">WILSON'S 2ND AMENDMENT</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">Guns, ammo, weapon mods. Watson. Reliable stock, fair prices.</div>
+                    </div>
+                    <div style="color: var(--text-primary); font-weight: bold;">WEAPONRY</div>
+                </div>
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">CASSIUS RYDER</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">Clothing, armor, tactical gear. City Center. High-end fashion meets function.</div>
+                    </div>
+                    <div style="color: var(--text-primary); font-weight: bold;">CLOTHING</div>
+                </div>
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">NIGHT MARKET</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">Black market goods, stolen tech, illegal cyberware. Japantown alley. Cash only.</div>
+                    </div>
+                    <div style="color: var(--danger); font-weight: bold;">BLACK MARKET</div>
+                </div>
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">BUCK-A-SLICE</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">Synthetic food, energy drinks, stims. Multiple locations. Quick restocks.</div>
+                    </div>
+                    <div style="color: var(--text-primary); font-weight: bold;">CONSUMABLES</div>
+                </div>
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">FINGER'S MD CLINIC</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">Discount ripperdoc. Pacifica. Questionable ethics, but cyberware works. Mostly.</div>
+                    </div>
+                    <div style="color: var(--yellow); font-weight: bold;">RIPPER</div>
+                </div>
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">WAKAKO'S PACHINKO</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">Front for fixer operations. Also sells vehicles, vehicle mods. Japantown.</div>
+                    </div>
+                    <div style="color: var(--text-primary); font-weight: bold;">VEHICLES</div>
+                </div>
+                <div class="list-item">
+                    <div>
+                        <div style="font-family: 'Orbitron', monospace; color: var(--cyan); font-weight: 700; margin-bottom: 0.25rem;">RIPPERDOC DOWNTOWN</div>
+                        <div style="color: #ccc; font-size: 0.85rem;">High-end chrome. City Center. Corpo clients, premium prices, best tech.</div>
+                    </div>
+                    <div style="color: var(--cyan); font-weight: bold;">PREMIUM RIPPER</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CYBERWARE SECTION -->
+        <div id="cyberware" class="content-section">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Kiroshi Optics Mk.3</div>
+                        <div class="card-tag">EYES</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Military-grade optical implants. Target analysis, thermal vision, trajectory calculation.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">QUALITY:</span> Legendary</div>
+                        <div class="meta-item"><span class="meta-label">SLOTS:</span> 3/3 used</div>
+                        <div class="meta-item"><span class="meta-label">POWER:</span> 12W</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Gorilla Arms</div>
+                        <div class="card-tag">ARMS</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Hydraulic-powered arm enhancements. +4 Body checks, melee damage amplification, door breach capability.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">QUALITY:</span> Epic</div>
+                        <div class="meta-item"><span class="meta-label">DAMAGE:</span> +150%</div>
+                        <div class="meta-item"><span class="meta-label">POWER:</span> 28W</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Kerenzikov Reflex Boost</div>
+                        <div class="card-tag">NERVOUS SYSTEM</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Neural acceleration system. Time dilation when dodging. +2 Reflexes, combat advantage.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">QUALITY:</span> Rare</div>
+                        <div class="meta-item"><span class="meta-label">COOLDOWN:</span> 5 sec</div>
+                        <div class="meta-item"><span class="meta-label">POWER:</span> 18W</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 92%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Biomonitor</div>
+                        <div class="card-tag">CIRCULATORY</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Auto-emergency system. Dispenses healing items when health critical. Saved your life 3 times.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">QUALITY:</span> Epic</div>
+                        <div class="meta-item"><span class="meta-label">THRESHOLD:</span> 15% HP</div>
+                        <div class="meta-item"><span class="meta-label">STATUS:</span> <span class="danger-text">NEEDS RESTOCK</span></div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 35%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Subdermal Armor</div>
+                        <div class="card-tag">INTEGUMENTARY</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Titanium-weave dermal plating. +200 Armor rating. Ballistic and impact resistance.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">QUALITY:</span> Epic</div>
+                        <div class="meta-item"><span class="meta-label">ARMOR:</span> +200</div>
+                        <div class="meta-item"><span class="meta-label">HUMANITY:</span> -2</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Cyberware Capacity</div>
+                        <div class="card-tag">SYSTEM</div>
+                    </div>
+                    <div class="card-content">
+                        <p>Total power consumption and humanity cost tracking. Currently at 73% capacity.</p>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item"><span class="meta-label">POWER:</span> 88/120W</div>
+                        <div class="meta-item"><span class="meta-label">HUMANITY:</span> 42/60</div>
+                        <div class="meta-item"><span class="meta-label">SLOTS:</span> 11/15</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 73%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>[ NIGHT CITY DATATERM // UNAUTHORIZED ACCESS PROHIBITED // SYSTEM v2.045 ]</p>
+            <p style="margin-top: 0.5rem;">[ <span class="danger-text">CONNECTION UNSTABLE</span> // PACKET LOSS: 12% // PING: 47ms ]</p>
+        </footer>
+
+        <button class="add-btn" title="Add New Entry">+</button>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Remove active from all buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Activate clicked button
+            event.target.classList.add('active');
+        }
+
+        // Add some random glitch effects
+        setInterval(() => {
+            const glitchElements = document.querySelectorAll('.glitch-text');
+            glitchElements.forEach(el => {
+                if (Math.random() > 0.95) {
+                    el.style.animation = 'none';
+                    setTimeout(() => {
+                        el.style.animation = 'chromatic 3s infinite';
+                    }, 100);
+                }
+            });
+        }, 3000);
+
+        // CRT flicker effect
+        setInterval(() => {
+            if (Math.random() > 0.98) {
+                document.body.style.animation = 'none';
+                setTimeout(() => {
+                    document.body.style.animation = 'flicker 0.15s infinite';
+                }, 50);
+            }
+        }, 2000);
+    </script>
+</body>
+</html>
